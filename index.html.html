@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thixotropic Phase (TP) | Thixotropic Injection-Locked Loop (TILL)</title>
+  <meta name="description" content="Thixotropic Phase (TP) is a deep-tech company advancing neuromorphic synchronization hardware: the Thixotropic Injection-Locked Loop (TILL) — instantaneous signal synchronization at near-zero idle power." />
+  <meta name="theme-color" content="#0A1020" />
+
+  <!-- Fonts (system-first; Inter via Google as an enhancement) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0A1020;
+      --panel:#0B1533;
+      --panel2:#07102A;
+      --line:rgba(255,255,255,.10);
+      --line2:rgba(72,141,255,.25);
+      --text:#EAF2FF;
+      --muted:rgba(234,242,255,.72);
+      --faint:rgba(234,242,255,.55);
+      --neon:#3AA0FF;
+      --neon2:#7BD2FF;
+      --ok:#9CFFD4;
+      --warn:#FFDB7B;
+      --bad:#FF6B6B;
+      --shadow: 0 20px 60px rgba(0,0,0,.55);
+      --shadow2: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 24px;
+      --max: 1180px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 15% 15%, rgba(58,160,255,.16), transparent 55%),
+        radial-gradient(900px 500px at 85% 10%, rgba(123,210,255,.10), transparent 55%),
+        radial-gradient(700px 500px at 80% 80%, rgba(58,160,255,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 55%, #050710 100%);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    button{font-family:inherit}
+
+    /* Subtle animated grid */
+    .grid-bg{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.16;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(900px 500px at 50% 0%, rgba(0,0,0,1), rgba(0,0,0,0));
+      animation: drift 18s linear infinite;
+    }
+    @keyframes drift{ from{transform:translateY(0)} to{transform:translateY(48px)} }
+
+    /* Layout */
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 22px}
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(7,10,18,.75) 0%, rgba(7,10,18,.45) 100%);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 0;
+      gap:16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 260px;
+    }
+
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(123,210,255,.95), rgba(58,160,255,.35) 45%, rgba(58,160,255,.10) 70%),
+        linear-gradient(180deg, rgba(58,160,255,.35), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10px 30px rgba(58,160,255,.15);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: conic-gradient(from 180deg, transparent 0 40%, rgba(123,210,255,.35) 55%, transparent 70%);
+      animation: spin 6s linear infinite;
+      opacity:.8;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .brand h1{
+      font-size:14px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      margin:0;
+      line-height:1.2;
+    }
+    .brand .tag{
+      display:block;
+      font-size:12px;
+      letter-spacing:.06em;
+      color:var(--muted);
+      margin-top:2px;
+      text-transform:none;
+    }
+
+    .navlinks{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .navlinks a{
+      font-size:13px;
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid transparent;
+    }
+    .navlinks a:hover{
+      color:var(--text);
+      border-color: rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size:12px;
+      letter-spacing:.04em;
+    }
+    .pill .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: var(--neon);
+      box-shadow: 0 0 0 5px rgba(58,160,255,.14);
+    }
+
+    /* Hero */
+    .hero{
+      padding: 66px 0 28px;
+      position:relative;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:22px;
+      align-items:stretch;
+    }
+
+    .card{
+      border-radius: var(--radius2);
+      background: linear-gradient(180deg, rgba(11,21,51,.78) 0%, rgba(7,16,42,.58) 100%);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(800px 300px at 30% 0%, rgba(58,160,255,.14), transparent 55%),
+        radial-gradient(700px 260px at 90% 10%, rgba(123,210,255,.10), transparent 55%);
+      pointer-events:none;
+    }
+
+    .hero-main{padding:26px 26px 18px}
+
+    .kicker{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .kicker .pill{backdrop-filter: blur(8px)}
+
+    .hero h2{
+      margin: 10px 0 10px;
+      font-size: 44px;
+      letter-spacing: -0.02em;
+      line-height: 1.06;
+    }
+
+    .hero p{
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 62ch;
+    }
+
+    .cta-row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin: 18px 0 10px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: .02em;
+      cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      user-select:none;
+    }
+
+    .btn:hover{transform: translateY(-1px); border-color: rgba(123,210,255,.35); background: rgba(255,255,255,.06)}
+    .btn:active{transform: translateY(0)}
+
+    .btn.primary{
+      border-color: rgba(58,160,255,.55);
+      background: linear-gradient(180deg, rgba(58,160,255,.22), rgba(58,160,255,.10));
+      box-shadow: 0 16px 50px rgba(58,160,255,.15);
+    }
+
+    .btn .icon{
+      width: 18px; height: 18px;
+      display:inline-block;
+    }
+
+    .mini-spec{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top: 14px;
+    }
+
+    .spec{
+      flex: 1 1 170px;
+      min-width: 160px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 12px 12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .spec:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background: linear-gradient(90deg, transparent, rgba(58,160,255,.14), transparent);
+      transform: translateX(-60%);
+      opacity:.55;
+    }
+    .spec:hover:before{animation: sweep 1.2s ease}
+    @keyframes sweep{to{transform: translateX(60%)}}
+
+    .spec .label{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color: var(--faint);
+      margin-bottom:6px;
+      font-family: var(--mono);
+    }
+    .spec .value{
+      font-size:14px;
+      font-weight:600;
+      color: var(--text);
+      line-height:1.25;
+    }
+
+    /* Hero side: animated schematic */
+    .hero-side{padding: 18px 18px 18px}
+
+    .schematic{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: radial-gradient(700px 260px at 40% 0%, rgba(58,160,255,.12), transparent 60%), rgba(255,255,255,.02);
+      overflow:hidden;
+      position:relative;
+      min-height: 320px;
+    }
+
+    .schematic header{
+      position:relative;
+      background: transparent;
+      border: none;
+      backdrop-filter:none;
+    }
+
+    .schem-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 14px 10px;
+      gap: 10px;
+    }
+    .schem-title{
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .chip{
+      width: 18px; height: 18px; border-radius:6px;
+      border:1px solid rgba(255,255,255,.20);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(58,160,255,.10));
+      box-shadow: 0 0 0 6px rgba(58,160,255,.10);
+    }
+    .schem-badge{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(234,242,255,.78);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255,255,255,.04);
+    }
+
+    svg{display:block}
+
+    .schem-body{
+      padding: 0 12px 12px;
+    }
+
+    .legend{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      padding: 10px 12px 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.08);
+    }
+
+    .legend .item{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space:nowrap;
+    }
+
+    .swatch{
+      width: 14px; height: 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .swatch.neon{background: rgba(58,160,255,.70)}
+    .swatch.white{background: rgba(234,242,255,.70)}
+    .swatch.dim{background: rgba(234,242,255,.18)}
+
+    /* Sections */
+    section{padding: 34px 0}
+
+    .section-title{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h3{
+      margin:0;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-title p{
+      margin:0;
+      color: var(--muted);
+      max-width: 64ch;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .tile{
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .tile:hover{border-color: rgba(123,210,255,.28); background: rgba(255,255,255,.04)}
+
+    .tile h4{
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: .02em;
+    }
+    .tile p{margin:0; color:var(--muted); font-size: 13px; line-height:1.6}
+
+    .iconbox{
+      width: 40px; height: 40px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(58,160,255,.18), rgba(255,255,255,.03));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom: 12px;
+      box-shadow: 0 16px 50px rgba(58,160,255,.12);
+    }
+
+    .badge{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(234,242,255,.8);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: rgba(255,255,255,.03);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    /* Technology split */
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items:stretch;
+    }
+
+    .mode{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .mode:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background: radial-gradient(700px 260px at 30% 0%, rgba(58,160,255,.12), transparent 55%);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .mode h4{
+      margin: 0 0 6px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .mode .sub{
+      margin:0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.6;
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+
+    .kv .row{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .kv .k{color: var(--faint); font-size: 12px; letter-spacing:.08em; text-transform:uppercase; font-family: var(--mono)}
+    .kv .v{color: var(--text); font-size: 12.5px; line-height:1.4; text-align:right; max-width: 52%}
+
+    /* Evidence chart */
+    .evidence{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items:stretch;
+    }
+
+    .chart{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+      min-height: 280px;
+    }
+
+    .chart h4{
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing:.02em;
+      color: var(--text);
+    }
+
+    .chart .note{
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .chart svg{width:100%; height:auto}
+
+    .chart .callouts{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+
+    .callout{
+      flex: 1 1 160px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.10);
+      padding: 10px 12px;
+    }
+    .callout .t{font-family: var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color: var(--faint)}
+    .callout .b{margin-top:6px; font-size: 13px; color: var(--text); font-weight:600}
+
+    /* Market cards */
+    .market{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .mcard{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .mcard:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background: radial-gradient(700px 260px at 30% 0%, rgba(58,160,255,.12), transparent 55%);
+      pointer-events:none;
+      opacity:.85;
+    }
+
+    .mcard h4{margin: 0 0 8px; font-size: 16px; letter-spacing:-0.01em}
+    .mcard p{margin:0 0 12px; color:var(--muted); font-size: 13px; line-height:1.6}
+
+    .mcard ul{margin:0; padding-left:18px; color: var(--muted); font-size: 13px; line-height:1.6}
+    .mcard li{margin:6px 0}
+
+    /* Footer */
+    footer{
+      padding: 22px 0 38px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.18));
+    }
+
+    .footer-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items:start;
+    }
+
+    .fine{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .footlinks{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    .footlinks a{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footlinks a:hover{color: var(--text); border-color: rgba(123,210,255,.28)}
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(10px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 22px;
+      z-index: 100;
+    }
+
+    .modal{
+      width: min(860px, 100%);
+      max-height: min(80vh, 820px);
+      overflow:auto;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(11,21,51,.92), rgba(7,16,42,.88));
+      box-shadow: var(--shadow);
+      position:relative;
+    }
+
+    .modal .bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      position:sticky;
+      top:0;
+      background: linear-gradient(180deg, rgba(7,10,18,.78), rgba(7,10,18,.42));
+      backdrop-filter: blur(10px);
+      z-index:1;
+    }
+
+    .modal .bar .title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .modal .bar h5{
+      margin:0;
+      font-size: 13px;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .close{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.06em;
+    }
+
+    .close:hover{border-color: rgba(123,210,255,.30)}
+
+    .modal .content{padding: 16px}
+    pre{
+      margin:0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: rgba(234,242,255,.86);
+    }
+
+    .form{
+      display:grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .field{
+      display:grid;
+      gap: 6px;
+    }
+
+    label{font-size: 12px; color: var(--faint); letter-spacing:.08em; text-transform: uppercase}
+    input, textarea{
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.20);
+      padding: 12px 12px;
+      color: var(--text);
+      outline:none;
+      font-family: var(--sans);
+      font-size: 14px;
+    }
+    textarea{min-height: 110px; resize: vertical}
+    input:focus, textarea:focus{border-color: rgba(58,160,255,.55); box-shadow: 0 0 0 4px rgba(58,160,255,.12)}
+
+    .hint{font-size: 12px; color: var(--muted); line-height: 1.5}
+
+    .toast{
+      position:fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      z-index: 120;
+      display:none;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(7,10,18,.85);
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: var(--text);
+      box-shadow: var(--shadow2);
+      font-size: 13px;
+      gap: 10px;
+      align-items:center;
+      backdrop-filter: blur(10px);
+    }
+
+    .toast .mini{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 0 6px rgba(156,255,212,.12);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero-grid{grid-template-columns: 1fr;}
+      .evidence{grid-template-columns: 1fr;}
+      .split{grid-template-columns: 1fr;}
+      .market{grid-template-columns: 1fr;}
+      .footer-grid{grid-template-columns: 1fr;}
+      .footlinks{justify-content:flex-start}
+      .hero h2{font-size: 38px}
+    }
+
+    @media (max-width: 560px){
+      .nav{flex-wrap:wrap}
+      .brand{min-width: unset}
+      .hero{padding-top: 50px}
+      .hero h2{font-size: 34px}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .grid-bg{animation:none}
+      .logo:after{animation:none}
+      .spec:hover:before{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <a class="brand" href="#top" aria-label="Thixotropic Phase">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Thixotropic Phase <span class="tag">TP • Semiconductor / Neuromorphic Synchronization</span></h1>
+          </div>
+        </a>
+
+        <nav class="navlinks" aria-label="Primary">
+          <a href="#problem">Problem</a>
+          <a href="#technology">Technology</a>
+          <a href="#evidence">Evidence</a>
+          <a href="#markets">Markets</a>
+          <button class="btn primary" type="button" onclick="openModal('whitepaper')" aria-label="View Technical Whitepaper">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M7 3h7l3 3v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+              <path d="M14 3v4a2 2 0 0 0 2 2h4" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+              <path d="M8 13h8M8 17h8" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+            </svg>
+            Whitepaper
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="card hero-main">
+            <div class="kicker">
+              <span class="pill"><span class="dot" aria-hidden="true"></span>Near-zero idle • Event-triggered synchronization</span>
+              <span class="pill"><span class="dot" aria-hidden="true"></span>Injection-locked • Hardware-native</span>
+              <span class="pill"><span class="dot" aria-hidden="true"></span>Patent Pending</span>
+            </div>
+
+            <h2>The Power-Latency Paradox is Over.</h2>
+            <p>
+              Instantaneous Signal Synchronization at Near-Zero Idle Power. Introducing the
+              <strong>Thixotropic Injection-Locked Loop (TILL)</strong> — a state-adaptive synchronization core for Edge AI,
+              neuromorphic sensing, and ultra-low-power always-ready systems.
+            </p>
+
+            <div class="cta-row" role="group" aria-label="Calls to action">
+              <button class="btn primary" type="button" onclick="openModal('whitepaper')">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M7 3h7l3 3v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M14 3v4a2 2 0 0 0 2 2h4" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M8 13h8M8 17h8" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                View Technical Whitepaper
+              </button>
+
+              <button class="btn" type="button" onclick="openModal('request')">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h9A3.5 3.5 0 0 1 20 7.5v9A3.5 3.5 0 0 1 16.5 20h-9A3.5 3.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+                  <path d="M8 12h8" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 8v8" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                Request Simulation Data
+              </button>
+            </div>
+
+            <div class="mini-spec" aria-label="Key specs">
+              <div class="spec">
+                <div class="label">Idle regime</div>
+                <div class="value">Sub-1mW environmental monitoring</div>
+              </div>
+              <div class="spec">
+                <div class="label">Sync regime</div>
+                <div class="value">1.0 synchronization in &lt;15 clock cycles</div>
+              </div>
+              <div class="spec">
+                <div class="label">Delivery</div>
+                <div class="value">Verilog/VHDL hardware IP + simulation package</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card hero-side" aria-label="TILL schematic preview">
+            <div class="schematic">
+              <div class="schem-top">
+                <div class="schem-title"><span class="chip" aria-hidden="true"></span> TILL • State-Change Synchronizer</div>
+                <div class="schem-badge" id="schemState">MODE: LIQUID</div>
+              </div>
+
+              <div class="schem-body">
+                <svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic diagram of a state-change synchronizer">
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="rgba(58,160,255,.75)"/>
+                      <stop offset="1" stop-color="rgba(234,242,255,.25)"/>
+                    </linearGradient>
+                    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stop-color="rgba(234,242,255,.15)"/>
+                      <stop offset="1" stop-color="rgba(58,160,255,.55)"/>
+                    </linearGradient>
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  <!-- Axis / frame -->
+                  <rect x="18" y="18" width="484" height="264" rx="18" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.14)"/>
+                  <path d="M50 220 C 120 220, 160 220, 220 220" stroke="rgba(234,242,255,.22)" stroke-width="2" fill="none"/>
+
+                  <!-- Nodes -->
+                  <g id="nodes" opacity=".95">
+                    <circle cx="120" cy="95" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="160" cy="128" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="115" cy="160" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+
+                    <circle cx="240" cy="112" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="265" cy="145" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="235" cy="170" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+
+                    <circle cx="360" cy="110" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="390" cy="142" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                    <circle cx="350" cy="176" r="10" fill="rgba(234,242,255,.24)" stroke="rgba(255,255,255,.22)"/>
+                  </g>
+
+                  <!-- Coupling edges (animated via JS) -->
+                  <g id="edges" stroke="url(#g2)" stroke-width="2" opacity=".55">
+                    <path d="M120 95 L160 128"/>
+                    <path d="M160 128 L115 160"/>
+                    <path d="M115 160 L120 95"/>
+
+                    <path d="M240 112 L265 145"/>
+                    <path d="M265 145 L235 170"/>
+                    <path d="M235 170 L240 112"/>
+
+                    <path d="M360 110 L390 142"/>
+                    <path d="M390 142 L350 176"/>
+                    <path d="M350 176 L360 110"/>
+
+                    <path d="M160 128 C 195 130, 205 125, 240 112"/>
+                    <path d="M265 145 C 310 150, 330 145, 360 110"/>
+                  </g>
+
+                  <!-- Signal injection arrow -->
+                  <g id="inject" opacity=".9">
+                    <path d="M60 250 C 140 248, 210 246, 280 242" stroke="rgba(58,160,255,.75)" stroke-width="3" fill="none" filter="url(#glow)"/>
+                    <path d="M280 242 L265 235" stroke="rgba(58,160,255,.75)" stroke-width="3"/>
+                    <path d="M280 242 L266 250" stroke="rgba(58,160,255,.75)" stroke-width="3"/>
+                    <text x="60" y="270" fill="rgba(234,242,255,.72)" font-family="ui-monospace, monospace" font-size="11">signal injection</text>
+                  </g>
+
+                  <!-- State-change bar -->
+                  <g>
+                    <rect x="330" y="232" width="150" height="26" rx="13" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/>
+                    <rect id="stateFill" x="330" y="232" width="58" height="26" rx="13" fill="rgba(58,160,255,.55)"/>
+                    <text x="342" y="249" fill="rgba(234,242,255,.80)" font-family="ui-monospace, monospace" font-size="11">state stiffness</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="legend" aria-label="Legend">
+                <div class="item"><span class="swatch dim" aria-hidden="true"></span> idle coupling</div>
+                <div class="item"><span class="swatch neon" aria-hidden="true"></span> injection event</div>
+                <div class="item"><span class="swatch white" aria-hidden="true"></span> synchronized phase</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h3>The Problem: The “Always-On” Tax.</h3>
+            <p>
+              Current Edge AI must choose between battery life and detection speed. Keeping sensors and inference systems awake burns power and
+              creates heat; sleeping them saves energy but increases response latency. The result is a reliability gap where rare, high-value events
+              are missed.
+            </p>
+          </div>
+          <span class="badge">
+            <span style="width:8px;height:8px;border-radius:999px;background:var(--warn);box-shadow:0 0 0 5px rgba(255,219,123,.12)" aria-hidden="true"></span>
+            tradeoff lock-in
+          </span>
+        </div>
+
+        <div class="grid-3" role="list" aria-label="Problem highlights">
+          <div class="tile" role="listitem">
+            <div class="iconbox" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21h6" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+                <path d="M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3V17h6v-1.9c0-.5.2-1 .6-1.3A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M9.5 12.3c1.1-.6 3.9-.6 5 0" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+              </svg>
+            </div>
+            <h4>High Power = High Heat</h4>
+            <p>Always-awake detection increases thermals, reduces device lifetime, and constrains form factor.</p>
+          </div>
+
+          <div class="tile" role="listitem">
+            <div class="iconbox" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3v6l4 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+              </svg>
+            </div>
+            <h4>Low Power = High Latency</h4>
+            <p>Sleep strategies save energy but incur wake-up and lock-in delays precisely when timing matters.</p>
+          </div>
+
+          <div class="tile" role="listitem">
+            <div class="iconbox" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M12 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M6 18c1.5-3.8 4-6 6-6s4.5 2.2 6 6" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+              </svg>
+            </div>
+            <h4>The Gap = Missed Events</h4>
+            <p>When the system is asleep, time-critical signals slip through — detection fails by design.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY -->
+    <section id="technology">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h3>The Technology: The “State-Change” Core.</h3>
+            <p>
+              TILL uses a two-regime coupling model. In “Liquid Mode,” the network monitors with ultra-low stiffness to preserve energy.
+              Upon signal injection, it transitions to “Solid Mode” with high stiffness and snaps into synchrony.
+            </p>
+          </div>
+          <span class="badge">
+            <span style="width:8px;height:8px;border-radius:999px;background:var(--neon);box-shadow:0 0 0 5px rgba(58,160,255,.12)" aria-hidden="true"></span>
+            dual-regime dynamics
+          </span>
+        </div>
+
+        <div class="split" role="list" aria-label="Technology modes">
+          <div class="mode" role="listitem">
+            <h4>Liquid Mode (Idle Monitoring)</h4>
+            <p class="sub">Monitors the environment at sub-1mW power using low-stiffness coupling optimized for sensitivity.</p>
+            <div class="kv">
+              <div class="row">
+                <div class="k">Power</div>
+                <div class="v">&lt; 1 mW typical idle envelope</div>
+              </div>
+              <div class="row">
+                <div class="k">Coupling</div>
+                <div class="v">Linear Kuramoto coupling</div>
+              </div>
+              <div class="row">
+                <div class="k">Behavior</div>
+                <div class="v">Track-and-wait; ignore noise</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode" role="listitem">
+            <h4>Solid Mode (Flash Synchronization)</h4>
+            <p class="sub">High-stiffness coupling triggers rapid injection-lock and converges to a unified phase state.</p>
+            <div class="kv">
+              <div class="row">
+                <div class="k">Latency</div>
+                <div class="v">1.0 synchronization in &lt; 15 clock cycles</div>
+              </div>
+              <div class="row">
+                <div class="k">Coupling</div>
+                <div class="v">Hyperbolic (high-stiffness) coupling</div>
+              </div>
+              <div class="row">
+                <div class="k">Behavior</div>
+                <div class="v">Snap-to-lock; immediate readiness</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px" class="card">
+          <div style="padding:16px 16px 14px">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
+              <div>
+                <div class="badge" style="margin-bottom:10px">
+                  <span style="width:8px;height:8px;border-radius:999px;background:var(--ok);box-shadow:0 0 0 5px rgba(156,255,212,.12)" aria-hidden="true"></span>
+                  implementation notes
+                </div>
+                <div style="color:var(--muted);font-size:14px;line-height:1.7;max-width:78ch">
+                  In silicon, the “thixotropic” behavior is expressed as a controllable stiffness parameter that modulates coupling strength.
+                  The system remains in an ultra-low-power monitoring regime until a target signature injects phase-coherent energy, triggering
+                  rapid lock and a bounded convergence window.
+                </div>
+              </div>
+              <div style="min-width:260px;flex:0 0 320px">
+                <div class="tile" style="padding:14px">
+                  <h4 style="margin:0 0 10px">What you receive</h4>
+                  <p style="margin:0;color:var(--muted)">
+                    • Parameterized RTL (Verilog/VHDL)\n<br>
+                    • Testbenches + waveform scripts\n<br>
+                    • Simulation report bundle\n<br>
+                    • Integration notes for edge pipelines
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EVIDENCE -->
+    <section id="evidence">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h3>Data Evidence: Verified Performance.</h3>
+            <p>
+              The characteristic “Hockey Stick” curve: near-flat power in idle/noise conditions, followed by a steep synchronization response
+              when a valid injection occurs. In <strong>v4.0 simulation validation</strong>, the system stays asleep during noise and executes
+              <strong>Flash Sync</strong> upon signal injection at <strong>step 300</strong>.
+            </p>
+          </div>
+          <span class="badge">
+            <span style="width:8px;height:8px;border-radius:999px;background:var(--ok);box-shadow:0 0 0 5px rgba(156,255,212,.12)" aria-hidden="true"></span>
+            v4.0 validated
+          </span>
+        </div>
+
+        <div class="evidence">
+          <div class="chart">
+            <h4>“Hockey Stick” Synchronization Curve (Conceptual)</h4>
+            <p class="note">Idle region remains flat under noise; injection triggers a steep rise to full synchronization.</p>
+
+            <svg viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hockey stick curve chart">
+              <!-- Frame -->
+              <rect x="18" y="18" width="484" height="204" rx="16" fill="rgba(0,0,0,.14)" stroke="rgba(255,255,255,.14)"/>
+              <!-- Axes -->
+              <path d="M60 198H472" stroke="rgba(234,242,255,.22)" stroke-width="2"/>
+              <path d="M60 198V46" stroke="rgba(234,242,255,.22)" stroke-width="2"/>
+              <!-- Labels -->
+              <text x="60" y="34" fill="rgba(234,242,255,.65)" font-family="ui-monospace, monospace" font-size="11">sync</text>
+              <text x="440" y="216" fill="rgba(234,242,255,.65)" font-family="ui-monospace, monospace" font-size="11">time/steps</text>
+
+              <!-- Curve -->
+              <path d="M60 192 C 160 192, 230 192, 310 192 C 340 192, 360 188, 374 172 C 392 150, 410 108, 442 70" fill="none" stroke="rgba(58,160,255,.75)" stroke-width="4"/>
+
+              <!-- Injection marker -->
+              <line x1="320" y1="198" x2="320" y2="60" stroke="rgba(123,210,255,.55)" stroke-width="2" stroke-dasharray="6 6"/>
+              <circle cx="320" cy="192" r="5" fill="rgba(123,210,255,.85)"/>
+              <text x="332" y="70" fill="rgba(234,242,255,.72)" font-family="ui-monospace, monospace" font-size="11">step 300</text>
+
+              <!-- Idle zone shading -->
+              <rect x="60" y="172" width="260" height="26" rx="10" fill="rgba(234,242,255,.05)"/>
+              <text x="70" y="190" fill="rgba(234,242,255,.62)" font-family="ui-monospace, monospace" font-size="11">sleep/noise region</text>
+
+              <!-- Flash zone shading -->
+              <rect x="320" y="70" width="152" height="128" rx="14" fill="rgba(58,160,255,.06)" stroke="rgba(58,160,255,.16)"/>
+              <text x="332" y="92" fill="rgba(234,242,255,.72)" font-family="ui-monospace, monospace" font-size="11">flash sync window</text>
+            </svg>
+
+            <div class="callouts">
+              <div class="callout">
+                <div class="t">Idle behavior</div>
+                <div class="b">Stable under noise</div>
+              </div>
+              <div class="callout">
+                <div class="t">Event trigger</div>
+                <div class="b">Injection at step 300</div>
+              </div>
+              <div class="callout">
+                <div class="t">Convergence</div>
+                <div class="b">&lt; 15 cycles to lock</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart">
+            <h4>v4.0 Simulation Timeline (Conceptual)</h4>
+            <p class="note">A “sleep → inject → lock” trace: the system remains in low activity until the event arrives.</p>
+
+            <svg viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simulation timeline chart">
+              <rect x="18" y="18" width="484" height="204" rx="16" fill="rgba(0,0,0,.14)" stroke="rgba(255,255,255,.14)"/>
+
+              <!-- Baseline -->
+              <path d="M60 178H472" stroke="rgba(234,242,255,.22)" stroke-width="2"/>
+              <!-- Sleep trace -->
+              <path d="M60 162 C 110 165, 160 160, 210 163 C 260 158, 300 166, 320 162" fill="none" stroke="rgba(234,242,255,.30)" stroke-width="2"/>
+
+              <!-- Injection spike -->
+              <path d="M320 162 L 332 110 L 340 150" fill="none" stroke="rgba(123,210,255,.70)" stroke-width="3"/>
+
+              <!-- Lock trace -->
+              <path d="M340 150 C 360 120, 380 95, 420 86 C 448 80, 460 82, 472 84" fill="none" stroke="rgba(58,160,255,.78)" stroke-width="4"/>
+
+              <!-- Markers -->
+              <line x1="320" y1="188" x2="320" y2="100" stroke="rgba(255,255,255,.14)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="332" cy="110" r="5" fill="var(--neon)"/>
+              <text x="320" y="210" fill="rgba(234,242,255,.55)" font-family="var(--mono)" font-size="10">onset (t=300)</text>
+
+              <rect x="60" y="44" width="120" height="40" rx="8" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.08)"/>
+              <text x="70" y="58" fill="var(--faint)" font-family="var(--mono)" font-size="9">CHIP_STATE</text>
+              <text x="70" y="74" fill="var(--ok)" font-family="var(--sans)" font-size="11" font-weight="600">Locked / Ready</text>
+            </svg>
+
+            <div class="callouts">
+              <div class="callout">
+                <div class="t">Stability</div>
+                <div class="b">Zero drift in noise</div>
+              </div>
+              <div class="callout">
+                <div class="t">Acquisition</div>
+                <div class="b">Injection recognized</div>
+              </div>
+              <div class="callout">
+                <div class="t">State shift</div>
+                <div class="b">TILL threshold met</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="markets">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h3>The Markets: Powering the Edge.</h3>
+            <p>
+              TILL is designed for systems that cannot fail but must remain dormant for extended periods. From tactical loitering 
+              munitions to distributed seismic networks, we provide the "instant-on" synchronization layer.
+            </p>
+          </div>
+          <span class="badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            market verticals
+          </span>
+        </div>
+
+        <div class="market">
+          <div class="mcard">
+            <h4>Tactical Autonomous Systems</h4>
+            <p>UAVs and loitering platforms requiring ultra-low-power loiter modes with zero-latency threat acquisition.</p>
+            <ul>
+              <li>Extended mission durations</li>
+              <li>Micro-second reaction times</li>
+              <li>Passive monitoring efficiency</li>
+            </ul>
+          </div>
+
+          <div class="mcard">
+            <h4>Critical Infrastructure Monitoring</h4>
+            <p>Seismic and structural sensors monitoring for rare failure events (P-wave detection) across vast networks.</p>
+            <ul>
+              <li>10+ year battery lifespans</li>
+              <li>Network-wide "Flash Sync"</li>
+              <li>Asynchronous signal rejection</li>
+            </ul>
+          </div>
+
+          <div class="mcard">
+            <h4>Always-On Neuromorphic IoT</h4>
+            <p>Next-generation voice, vibration, and vision wake-up controllers for consumer and industrial edge devices.</p>
+            <ul>
+              <li>Sub-milliwatt idle budgets</li>
+              <li>Hardware-native wake-up</li>
+              <li>Elimination of false-positives</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="fine">
+          <div class="brand" style="min-width:auto;margin-bottom:12px">
+            <div class="logo" style="width:28px;height:28px;border-radius:8px"></div>
+            <span style="font-weight:700;letter-spacing:.1em;font-size:13px">THIXOTROPIC PHASE</span>
+          </div>
+          &copy; 2026 Thixotropic Phase (TP). All rights reserved. <br>
+          TILL Architecture and State-Change Synchronization are Patent Pending. <br>
+          Designed for high-reliability neuromorphic and semiconductor applications.
+        </div>
+        <div class="footlinks">
+          <a href="#" onclick="openModal('request')">Request Data</a>
+          <a href="#" onclick="openModal('whitepaper')">Whitepaper</a>
+          <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+          <a href="https://twitter.com" target="_blank">Twitter</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()">
+    <div class="modal" id="modal" onclick="event.stopPropagation()">
+      <div class="bar">
+        <div class="title">
+          <div class="chip" style="width:14px;height:14px;box-shadow:none"></div>
+          <h5 id="modalTitle">Technical Whitepaper</h5>
+        </div>
+        <button class="close" onclick="closeModal()">CLOSE (ESC)</button>
+      </div>
+      <div class="content" id="modalContent">
+        </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="mini"></div>
+    <span id="toastMsg">Request sent successfully.</span>
+  </div>
+
+  <script>
+    // State-change schematic animation
+    const stateFill = document.getElementById('stateFill');
+    const schemState = document.getElementById('schemState');
+    const nodes = document.querySelectorAll('#nodes circle');
+    const edges = document.querySelectorAll('#edges path');
+
+    let isSolid = false;
+
+    function toggleSchematic() {
+      isSolid = !isSolid;
+      if (isSolid) {
+        stateFill.setAttribute('width', '150');
+        stateFill.setAttribute('fill', 'var(--ok)');
+        schemState.innerText = 'MODE: SOLID';
+        schemState.style.color = 'var(--ok)';
+        nodes.forEach(n => n.setAttribute('fill', 'rgba(156,255,212,.4)'));
+        edges.forEach(e => {
+          e.setAttribute('stroke', 'var(--ok)');
+          e.setAttribute('opacity', '0.9');
+          e.setAttribute('stroke-width', '3');
+        });
+      } else {
+        stateFill.setAttribute('width', '58');
+        stateFill.setAttribute('fill', 'var(--neon)');
+        schemState.innerText = 'MODE: LIQUID';
+        schemState.style.color = 'var(--text)';
+        nodes.forEach(n => n.setAttribute('fill', 'rgba(234,242,255,.24)'));
+        edges.forEach(e => {
+          e.setAttribute('stroke', 'url(#g2)');
+          e.setAttribute('opacity', '0.55');
+          e.setAttribute('stroke-width', '2');
+        });
+      }
+    }
+
+    setInterval(toggleSchematic, 3000);
+
+    // Modal logic
+    const whitepaperText = `PROJECT EGO: THIXOTROPIC INJECTION-LOCKED LOOP (TILL)
+TECHNICAL WHITEPAPER v4.0
+
+1. ABSTRACT
+In neuromorphic computing, the trade-off between power efficiency and latency remains a critical bottleneck.
+The TILL architecture utilizes non-linear phase-oscillator dynamics to create a state-adaptive system.
+By modulating the "stiffness" of the phase-space geometry, TILL ignores stochastic noise during dormant states
+while providing asymptotic convergence speeds upon signal injection.
+
+2. SYSTEM ARCHITECTURE
+- Core: Adaptive Phase Oscillator Network
+- Trigger: Injection-Locked Pilot Force
+- Logic Gate: Thixotropic Stiffness Controller
+
+3. PERFORMANCE METRICS
+- Idle Power: <1mW (28nm process simulation)
+- Sync Latency: <15 cycles for R=1.0
+- Energy Efficiency: 99% reduction in aggregate wake-up cost
+
+4. PATENT CLAIMS
+- Claim 1: Dual-regime coupling for phase synchronization.
+- Claim 2: Injection-locked trigger for state transition.
+- Claim 3: Hardware-native digital safety clamps.
+
+Full simulation package available upon request.`;
+
+    const requestForm = `
+      <div class="form">
+        <div class="hint">Please provide your professional details to access the full v4.0 simulation package and RTL source.</div>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" placeholder="John Doe">
+        </div>
+        <div class="field">
+          <label>Corporate/Academic Email</label>
+          <input type="email" placeholder="john@company.com">
+        </div>
+        <div class="field">
+          <label>Application Interest</label>
+          <textarea placeholder="Tell us about your use case (e.g. UAV, Industrial IoT, Vision Sensors)..."></textarea>
+        </div>
+        <button class="btn primary" style="width:100%" onclick="submitForm()">Submit Request</button>
+      </div>
+    `;
+
+    function openModal(type) {
+      const b = document.getElementById('modalBackdrop');
+      const t = document.getElementById('modalTitle');
+      const c = document.getElementById('modalContent');
+
+      if (type === 'whitepaper') {
+        t.innerText = 'Technical Whitepaper';
+        c.innerHTML = '<pre>' + whitepaperText + '</pre>';
+      } else {
+        t.innerText = 'Request Simulation Data';
+        c.innerHTML = requestForm;
+      }
+
+      b.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function submitForm() {
+      closeModal();
+      showToast('Request received. Our engineering team will follow up.');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toastMsg');
+      m.innerText = msg;
+      t.style.display = 'flex';
+      setTimeout(() => { t.style.display = 'none'; }, 4000);
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
